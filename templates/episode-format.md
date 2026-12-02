@@ -1,4 +1,4 @@
-# 单集剧本标准排版（Episode Format · v4.9 升级版）
+# 单集剧本标准排版（Episode Format）
 
 > 交付格式模板。写完必须过 `python scripts/validate_episode.py <文件>`（`--format standard|long|manju`，默认自动分档）。
 

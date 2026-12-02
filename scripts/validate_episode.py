@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""short-drama-factory v5.1 单集剧本机检（分档）
+"""short-drama-factory v6.0 单集剧本机检（分档 · 国内精品/海外双轨）
 
 用法:
-    python validate_episode.py <单集剧本.md> [--format auto|standard|long|manju] [--prev 前集.md ...]
+    python validate_episode.py <单集剧本.md> [--format auto|standard|long|manju] [--market domestic|overseas] [--prev 前集.md ...]
     python validate_episode.py --self-test
     （Windows 用 python；macOS / Linux 用 python3）
 
@@ -139,6 +139,20 @@ STRONG_ACT_MARKERS = (
 UNSHOOTABLE_NEG_ACTIONS = ("非但没跪", "非但没退", "看都没看一眼", "连眼角都没扫", "连眼皮都没抬一下")
 E39_IGNORE_WORDS = ("意思", "东西", "时候", "事情", "地方", "情况", "理由", "办法", "玩意")
 SCENE_TRANSITION_VERBS = ("走进", "推门", "推开", "来到", "赶到", "冲进", "转身", "片刻后", "次日", "当晚", "随后", "离开")
+
+# ---- v6.0 广电 12.1 专项治理三门禁（E41~E43）----
+E41_HOMOGENEOUS_TITLE_WORDS = (
+    "霸总", "霸道总裁", "龙王", "战神归来", "神豪", "重生", "逆袭", "甜宠", "穿越",
+    "闪婚豪门", "娇妻", "嫩模", "一夜情", "跪舔"
+)
+E42_MINOR_REDLINE_WORDS = (
+    "校霸", "校园霸凌", "逼小学生下跪", "逼初中生下跪", "初中生怀孕",
+    "高中生怀孕", "殴打小学生", "校园暴力", "带人堵厕所", "扒校服"
+)
+E43_OLD_TROPE_WORDS = (
+    "武装直升机", "九龙令", "九龙玄铁令", "泔水桶", "从我胯下爬", "胯下之辱",
+    "狗食盆", "黑卡无限", "十个亿零花钱", "亿万黑卡"
+)
 
 # ---- 独白 / 旁白（非说话的叙述通道）----
 VO_OS_TAGS = ("内心独白", "独白", "心声")            # 只有观众听见的说话人心声
@@ -300,7 +314,7 @@ def conflict_mode(text):
     return "对话型"
 
 
-def validate(text, prev_texts=(), profile="auto"):
+def validate(text, prev_texts=(), profile="auto", market="domestic"):
     profile = resolve_profile(text, profile)
     prof = PROFILES[profile]
     mode = conflict_mode(text)
@@ -641,6 +655,24 @@ def validate(text, prev_texts=(), profile="auto"):
         _s2, _a2 = scene_blocks[_i + 1]
         if _s1 == _s2 and not any(v in _a2 for v in SCENE_TRANSITION_VERBS):
             warns.append(f"E40 同空间假切场：相邻两场均为「{_s2}」且新场首条△缺乏位移或时间过渡词")
+
+
+    # ---- v6.0 广电 12.1 专项治理三门禁（E41~E43）----
+    # E42 未成年人保护与反“校霸”（全市场 FAIL 红线）
+    for _mw in E42_MINOR_REDLINE_WORDS:
+        if _mw in text:
+            fails.append(f"E42 未成年人提级保护红线（全市场拦截）：命中高危词「{_mw}」——严禁校霸美化、校园霸凌或儿童不良引导")
+            break
+    if market == "domestic":
+        # E41 国内片名/集名同质化与低俗词告警（前 5 行头部）
+        _title_area = "\n".join(text.splitlines()[:5])
+        _hit41 = [w for w in E41_HOMOGENEOUS_TITLE_WORDS if w in _title_area]
+        if _hit41:
+            warns.append(f"E41 国内片名/头部同质化或低俗词告警「{'/'.join(_hit41[:3])}」——12.1 专项治理严控霸总/重生/逆袭/甜宠/穿越占比及低俗片名，建议去套路更名（海外剧请加 --market overseas）")
+        # E43 国内炫富拜金与极端肢体羞辱旧套路扫描
+        _hit43 = [w for w in E43_OLD_TROPE_WORDS if w in text]
+        if _hit43:
+            warns.append(f"E43 国内拜金炫富/极端羞辱旧套路告警「{'/'.join(_hit43[:3])}」——12.1 专项治理整治拜金炫富与低俗内容，国内剧本建议替换为现实利益博弈（海外剧请加 --market overseas）")
 
     return fails, warns, nc
 
@@ -1117,13 +1149,29 @@ def self_test():
     if not any(x.startswith("E40 ") for x in w40):
         print("FAIL self-test: 同空间假切场应报 E40 WARN:", w40); ok = 0
 
+
+    # ---- v6.0 新增：E41~E43 广电 12.1 专项治理与国内/海外双轨回归 ----
+    f41_dom, w41_dom, _ = validate(GOOD, market="domestic")
+    if not any(x.startswith("E41 ") for x in w41_dom):
+        print("FAIL self-test: 国内模式下龙王令标题应报 E41 WARN:", w41_dom); ok = 0
+    if not any(x.startswith("E43 ") for x in w41_dom):
+        print("FAIL self-test: 国内模式下九龙玄铁令应报 E43 WARN:", w41_dom); ok = 0
+    f41_ovs, w41_ovs, _ = validate(GOOD, market="overseas")
+    if any(x.startswith("E41 ") or x.startswith("E43 ") for x in w41_ovs):
+        print("FAIL self-test: 海外模式应放行 E41/E43:", w41_ovs); ok = 0
+    e42_bad = GOOD.replace("陈峰（恼羞成怒）：你找死！给我废了他双手！", "陈峰（恼羞成怒）：老子就是校霸，带人堵厕所给我打！")
+    f42_dom, _, _ = validate(e42_bad, market="domestic")
+    f42_ovs, _, _ = validate(e42_bad, market="overseas")
+    if not any(x.startswith("E42 ") for x in f42_dom) or not any(x.startswith("E42 ") for x in f42_ovs):
+        print("FAIL self-test: 校霸/校园霸凌在全市场均应报 E42 FAIL"); ok = 0
+
     print("[+] self-test PASSED" if ok else "[-] self-test FAILED")
     return 0 if ok else 1
 
 
 def parse_args(args):
-    """返回 (path, profile, prev_paths)；用法错误抛 SystemExit(2)"""
-    path, profile, prevs = None, "auto", []
+    """返回 (path, profile, prev_paths, market)；用法错误抛 SystemExit(2)"""
+    path, profile, prevs, market = None, "auto", [], "domestic"
     i = 0
     while i < len(args):
         a = args[i]
@@ -1143,12 +1191,19 @@ def parse_args(args):
             if val not in PROFILES:
                 print(f"[-] --format 只接受 {'/'.join(PROFILES)}，收到「{val}」"); raise SystemExit(2)
             profile = val
+        elif a == "--market" or a.startswith("--market="):
+            mval = a.split("=", 1)[1] if "=" in a else (args[i + 1] if i + 1 < len(args) else "")
+            if "=" not in a:
+                i += 1
+            if mval not in ("domestic", "overseas"):
+                print(f"[-] --market 只接受 domestic/overseas，收到「{mval}」"); raise SystemExit(2)
+            market = mval
         elif a.startswith("--"):
             print(f"[-] 未知参数「{a}」"); raise SystemExit(2)
         elif path is None:
             path = a
         i += 1
-    return path, profile, prevs
+    return path, profile, prevs, market
 
 
 def main():
@@ -1158,7 +1213,7 @@ def main():
     if args[0] == "--self-test":
         return self_test()
     try:
-        path, profile, prevs = parse_args(args)
+        path, profile, prevs, market = parse_args(args)
     except SystemExit as e:
         return e.code or 2
     if not path:
@@ -1182,9 +1237,9 @@ def main():
             print(f"[-] 无法读取前集文件: {p}"); return 2
     prev_texts = [open(p, encoding="utf-8-sig").read() for p in prevs]
     profile = resolve_profile(text, profile)
-    fails, warns, nc = validate(text, prev_texts, profile)
+    fails, warns, nc = validate(text, prev_texts, profile, market=market)
     notes = collect_notes(text, profile)
-    print(f"== {path}  [{profile} {PROFILES[profile]['label']}]  正文体量≈{nc} ==")
+    print(f"== {path}  [{profile} {PROFILES[profile]['label']} | market={market}]  正文体量≈{nc} ==")
     for x in fails:
         print("[-] FAIL:", x)
     for x in warns:

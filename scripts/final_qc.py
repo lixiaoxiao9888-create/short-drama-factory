@@ -39,48 +39,12 @@ def extract_keywords(text):
     return {t for t in tokens if t not in STOP_WORDS}
 
 
-def opening_body_lines(text, n=10):
-    """交付补丁新增: 取开场正文前 n 个非空行, 跳过头部元数据与场景/人物标注行。
-
-    根因: 旧实现用 [非空行][:12], 而标准模板头部字段(第X集/所属阶段/钩子/冲突形态/
-    情绪流变/执念/时长... + [场景] + [人物])恰好占满 12 行, 合规稿件的 △/台词正文
-    永远进不了窗口 -> C1 对任何规范排版都必然误报。此处按行首特征过滤后再截取。
-    """
-    skip_prefixes = ("【", "[场景", "[人物", "##", "# ", ">")
-    body = []
-    for line in text.splitlines():
-        s = line.strip()
-        if not s:
-            continue
-        # 集标题行: 第【01】集... / 第1集...
-        if re.match(r"^第[【\d]", s):
-            continue
-        if s.startswith(skip_prefixes):
-            continue
-        body.append(s)
-        if len(body) >= n:
-            break
-    return "\n".join(body)
-
-
 def check_ledger_via_series(ledger_path):
     """联动 validate_series.py 对台账执行 S1~S8 机检，返回 (fails, warns)"""
     vs_path = os.path.join(SCRIPT_DIR, "validate_series.py")
     if not os.path.isfile(vs_path):
         return [], ["未找到 validate_series.py，跳过台账 S1~S8 机检"]
-    # 交付补丁修复: 从台账头部读取"总集数"，透传 --episodes，避免按默认 80 集口径误报 S6 付费墙区间
-    episodes = None
-    try:
-        head = open(ledger_path, encoding="utf-8-sig").read(4096)
-        m_ep = re.search(r"总集数\s*[:：]\s*(\d{1,4})", head)
-        if m_ep:
-            episodes = int(m_ep.group(1))
-    except OSError:
-        pass
-    cmd = [sys.executable, vs_path, ledger_path]
-    if episodes:
-        cmd += ["--episodes", str(episodes)]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run([sys.executable, vs_path, ledger_path], capture_output=True, text=True)
     l_fails, l_warns = [], []
     for line in (res.stdout + "\n" + res.stderr).splitlines():
         s = line.strip()
@@ -139,9 +103,9 @@ def run_final_qc(script_dir, ledger_path=None, partial=False, fmt="auto"):
         m = re.search(r"【本集断章卡点】\s*[:：]?\s*(.+)", t1)
         if m:
             kws = extract_keywords(m.group(1))
-            head10 = opening_body_lines(t2)
+            head10 = "\n".join([l for l in t2.splitlines() if l.strip()][:12])
             if kws and not any(k in head10 for k in kws):
-                warns.append(f"C1 跨集衔接提示: 第{n1}集断章关键词({','.join(list(kws)[:4])})未在第{n2}集开场正文前10行复现，请人工确认是否接续")
+                warns.append(f"C1 跨集衔接提示: 第{n1}集断章关键词({','.join(list(kws)[:4])})未在第{n2}集开场前10行复现，请人工确认是否接续")
 
     # 跨集检查 C3: 金额汇总供复核
     money_by_ep = []

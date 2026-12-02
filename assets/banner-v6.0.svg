@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Short-Drama Factory v6.0">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0d14"/>
+      <stop offset="0.5" stop-color="#121826"/>
+      <stop offset="1" stop-color="#1e1b30"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.78" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#2ea44f" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#2ea44f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.12" cy="0.85" r="0.55">
+      <stop offset="0" stop-color="#f0a92e" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#f0a92e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe6a0"/>
+      <stop offset="1" stop-color="#f0a92e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6ee7b7"/>
+      <stop offset="1" stop-color="#2ea44f"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe6a0"/>
+      <stop offset="0.5" stop-color="#f0a92e"/>
+      <stop offset="1" stop-color="#2ea44f"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  <rect width="1280" height="320" fill="url(#glowA)"/>
+  <rect width="1280" height="320" fill="url(#glowB)"/>
+
+  <rect x="64" y="74" width="7" height="172" rx="3.5" fill="url(#bar)"/>
+
+  <text x="104" y="126" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="60" font-weight="800" fill="#ffffff" letter-spacing="1.5">SHORT-DRAMA FACTORY</text>
+
+  <text x="106" y="176" font-family="Microsoft YaHei, PingFang SC, Heiti SC, sans-serif" font-size="30" font-weight="700" fill="url(#gold)">短剧工业化编剧引擎 · <tspan fill="#6ee7b7">v6.0 精品合规双轨版</tspan></text>
+
+  <text x="106" y="216" font-family="Microsoft YaHei, PingFang SC, Heiti SC, sans-serif" font-size="19" fill="#aab3c2">广电 12.1 专项治理全量合规 · 50 赛道国内精品 × 海外保留 · 强故事自然留存</text>
+
+  <g filter="url(#glow)">
+    <rect x="104" y="240" width="800" height="34" rx="17" fill="#141a26" stroke="url(#accent)" stroke-width="1.4"/>
+    <circle cx="128" cy="257" r="4" fill="url(#gold)"/>
+    <text x="144" y="263" font-family="Microsoft YaHei, PingFang SC, Heiti SC, sans-serif" font-size="16" fill="#d1fae5">50 双轨赛道(+8精品蓝海) · 机检 E1~E27 + E37~E43 · 视听可拍性 · 跨集防崩三态终检</text>
+  </g>
+
+  <g transform="translate(1004,58)">
+    <rect x="0" y="0" width="212" height="204" rx="14" fill="#0f1420" stroke="#2c3346" stroke-width="1.5"/>
+    <g fill="#232a3a">
+      <rect x="16" y="14" width="20" height="12" rx="3"/>
+      <rect x="48" y="14" width="20" height="12" rx="3"/>
+      <rect x="80" y="14" width="20" height="12" rx="3"/>
+      <rect x="112" y="14" width="20" height="12" rx="3"/>
+      <rect x="144" y="14" width="20" height="12" rx="3"/>
+      <rect x="176" y="14" width="20" height="12" rx="3"/>
+      <rect x="16" y="178" width="20" height="12" rx="3"/>
+      <rect x="48" y="178" width="20" height="12" rx="3"/>
+      <rect x="80" y="178" width="20" height="12" rx="3"/>
+      <rect x="112" y="178" width="20" height="12" rx="3"/>
+      <rect x="144" y="178" width="20" height="12" rx="3"/>
+      <rect x="176" y="178" width="20" height="12" rx="3"/>
+    </g>
+    <rect x="26" y="38" width="160" height="128" rx="8" fill="#161d2b" stroke="#2c3346" stroke-width="1"/>
+    <g filter="url(#glow)">
+      <path d="M92 84 L134 102 L92 120 Z" fill="url(#accent)"/>
+    </g>
+    <path d="M30 150 L60 132 L86 144 L112 108 L138 128 L166 100 L182 112" fill="none" stroke="url(#gold)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+
+  <text x="1006" y="286" font-family="Microsoft YaHei, PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#9aa6bd">动态按需挂载 · 国内精品 × 海外双轨</text>
+</svg>

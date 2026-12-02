@@ -42,8 +42,7 @@ def extract_ep_summary(ep_num, text):
     m = re.search(r"【本集断章卡点】\s*[:：]?\s*(.+)", text)
     if m:
         hook = m.group(1).strip()
-    # 交付补丁修复: 与 final_qc.py 金额口径统一, 中文数字("八十万两")与阿拉伯数字均可识别
-    money = re.findall(r"(?:[一二三四五六七八九十百千万亿]+|\d+(?:\.\d+)?)\s*(?:万|亿|千|百)?(?:元|两|块)", text)
+    money = re.findall(r"\d+(?:\.\d+)?\s*(?:万|亿|千|百)?(?:元|两|块)", text)
     tail_actions = [l for l in lines if l.startswith("△")][-2:]
     return {
         "ep": ep_num,
